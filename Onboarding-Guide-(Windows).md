@@ -59,7 +59,7 @@ For reliable results, close any nginx.exe processes that may be running from tas
 	powershell -executionpolicy bypass -File bin\gen\geoip.ps1
 	```
 
-9. In the `lidraughts` root directory, create a new configuration file `conf/application.conf` with the the following contents:
+9. From the `lidraughts` directory, create a new configuration file `conf/application.conf` with the the following contents:
 
 	```
 	include "base"
