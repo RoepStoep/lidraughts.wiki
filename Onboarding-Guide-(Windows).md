@@ -16,7 +16,7 @@ These are the dependencies and steps to getting a local lidraughts development e
 ## Steps
 For reliable results, close any nginx.exe processes that may be running from task manager if you used nginx.exe for some other task or previous attempt to set up lidraughts. Optionally, delete any mongod.lock files if you used MongoDB for any previous task or attempt to set up lidraughts.
 
-1. Open Command Prompt
+1. Open a command prompt
 ```
 cmd.exe
 ```
@@ -41,7 +41,7 @@ git config --global core.autocrlf true
 cd lidraughts
 ```
 7. Download and copy the `geoip.ps1` file from https://github.com/ornicar/lila/tree/master/bin/gen to `lidraughts/bin/gen`
-8. In command prompt:
+8. In the command prompt:
 ```
 powershell -executionpolicy bypass -File bin\gen\geoip.ps1
 ```
@@ -59,7 +59,7 @@ http {
   port = 9663
 }
 ```
-10. In the Command Prompt in the `C:\lidraughts` root directory, do 
+10. In the command prompt in the `C:\lidraughts` root directory, do 
 ```
 yarn install
 .\ui\build.bat
