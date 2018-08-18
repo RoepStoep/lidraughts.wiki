@@ -28,7 +28,7 @@ These are the dependencies and steps to getting a local lidraughts development e
 10. Back in the Command Prompt in the `C:\lidraughts` directory, do `yarn install`
 11. Then `.\ui\build.bat`
 12. Then `.\bin\dev.bat compile`
-13. Modify your hosts file to include `127.0.0.1 l.org socket.l.org` Note: if you use a domain other than l.org, be sure to modify this step as required, as well as modify the domains in the conf (Configuration) files above and below.
+13. Modify your hosts file `C:\Windows\System32\drivers\etc\hosts` to include `127.0.0.1 l.org socket.l.org` Note: if you use a domain other than l.org, be sure to modify this step as required, as well as modify the domains in the conf (Configuration) files above and below.
 14. Modify your `nginx.conf` file to have the contents found at: https://github.com/RoepStoep/lidraughts/blob/master/doc/example_nginx.conf
 15. Replace `path_to_lidraughts_root/public` in `nginx.conf` with `C:/lidraughts/public` Note: if you used a different path, modify this step.
 16. Restart (or start) nginx.exe (`cd C:\nginx-1.15.2` -> `start nginx`) Note: If you installed nginx at a different path than `C:\nginx-1.15.2`, modify this step as required.
