@@ -14,31 +14,166 @@ These are the dependencies and steps to getting a local lidraughts development e
 
 
 ## Steps
-0. For reliable results, close any nginx.exe processes that may be running from task manager if you used nginx.exe for some other task or previous attempt to set up lidraughts. Optionally, delete any mongod.lock files if you used MongoDB for any previous task or attempt to set up lidraughts.
-1. Start cmd.exe (Command Prompt)
-2. Navigate to the parent directory that the lidraughts project will be downloaded into, for example: `cd C:\` Note: if you use another path besides C:\, be sure to modify the path as required in the steps below.
-3. Then `git config --global core.autocrlf false`
-4. Then `git clone --recursive https://github.com/RoepStoep/lidraughts.git`
-5. Then `git config --global core.autocrlf true`
-6. Navigate into the project root folder by doing `cd lidraughts`
-7. Download and copy the `geoip.ps1` file from https://github.com/ornicar/lila/tree/master/bin/gen to `lidraughts/bin/gen`
-8. `powershell -executionpolicy bypass -File bin\gen\geoip.ps1`
-9. Create `conf/application.conf` with the contents found at: https://github.com/RoepStoep/lidraughts/blob/master/doc/example_application.conf
-10. Modify the domain in `application.conf` to be `"l.org"` instead of `"yourdomain.org"`
-10. Back in the Command Prompt in the `C:\lidraughts` directory, do `yarn install`
-11. Then `.\ui\build.bat`
-12. Then `.\bin\dev.bat compile`
-13. Modify your hosts file `C:\Windows\System32\drivers\etc\hosts` to include `127.0.0.1 l.org socket.l.org` Note: if you use a domain other than l.org, be sure to modify this step as required, as well as modify the domains in the conf (Configuration) files above and below.
-14. Modify your `nginx.conf` file to have the contents found at: https://github.com/RoepStoep/lidraughts/blob/master/doc/example_nginx.conf
-15. Replace `path_to_lidraughts_root/public` in `nginx.conf` with `C:/lidraughts/public` Note: if you used a different path, modify this step.
-16. Restart (or start) nginx.exe (`cd C:\nginx-1.15.2` -> `start nginx`) Note: If you installed nginx at a different path than `C:\nginx-1.15.2`, modify this step as required.
-17. Start MongoDB with `mongod`
-18. Start a new `cmd.exe` (Command Prompt) instance as running `mongod` will consume the previous Command Prompt window. Leave the previous Command Prompt with `mongod` in it running.
-19. Then navigate to the lidraughts root folder by doing `cd C:\lidraughts`
-20. Then execute dev.bat from the lidraughts root folder `.\bin\dev.bat`
-21. Then from the lidraughts root folder do `run 9663`
-22. Finally, navigate to `l.org` in your browser
+For reliable results, close any nginx.exe processes that may be running from task manager if you used nginx.exe for some other task or previous attempt to set up lidraughts. Optionally, delete any mongod.lock files if you used MongoDB for any previous task or attempt to set up lidraughts.
 
-You should see the lidraughts homepage and should be able to create and play games. At the time of writing this guide, registering / sign in functionality does not work by following these steps.
+1. Open Command Prompt
+```
+cmd.exe
+```
+2. Navigate to the parent directory that the lidraughts project will be downloaded into, for example: 
+```
+cd C:\
+```
+3. In the command prompt, make sure you will clone the repo correctly if it's coming from a linux source with:
+```
+git config --global core.autocrlf false
+```
+4. Clone the repo with:
+```
+git clone --recursive https://github.com/RoepStoep/lidraughts.git
+```
+5. Undo the git config we set up in step 3, it's not needed anymore:
+```
+git config --global core.autocrlf true
+```
+6. Navigate into the project root folder:
+```
+cd lidraughts
+```
+7. Download and copy the `geoip.ps1` file from https://github.com/ornicar/lila/tree/master/bin/gen to `lidraughts/bin/gen`
+8. In command prompt:
+```
+powershell -executionpolicy bypass -File bin\gen\geoip.ps1
+```
+9. In the `lidraughts` root directory, create a new configuration file `conf/application.conf` with the the following contents:
+```
+include "base"
+
+#override base.conf members
+
+net {
+  domain = "l.org"
+}
+
+http {
+  port = 9663
+}
+```
+10. In the Command Prompt in the `C:\lidraughts` root directory, do 
+```
+yarn install
+.\ui\build.bat
+.\bin\dev.bat compile
+```
+11. Modify your hosts file at `C:\Windows\System32\drivers\etc\hosts` to include:
+```
+127.0.0.1 l.org socket.l.org en.l.org
+```
+12. Modify your `nginx.conf` file to have the following contents:
+```
+#user  nobody;
+worker_processes  1;
+
+
+events {
+    worker_connections  1024;
+}
+
+
+http {
+    include       mime.types;
+    default_type  application/octet-stream;
+
+    sendfile        on;
+
+    keepalive_timeout  65;
+
+    server {
+        listen       80;
+        server_name  localhost;
+
+        location / {
+            root   html;
+            index  index.html index.htm;
+        }
+
+        error_page   500 502 503 504  /50x.html;
+        location = /50x.html {
+            root   html;
+        }
+    }
+    
+    
+   server {
+     server_name l.org ~^\w\w\.l\.org$;
+     listen 80;
+   
+     error_log logs\lila.access.log;
+     access_log logs\lila.error.log;
+   
+     charset utf-8;
+   
+     location /assets {
+       add_header "Access-Control-Allow-Origin" "*";
+       alias C:/lidraughts/public;
+     }
+   
+     location / {
+       proxy_set_header Host $http_host;
+       proxy_set_header X-Forwarded-For $remote_addr;
+       proxy_set_header X-Forwarded-Proto $scheme;
+       proxy_read_timeout 90s;
+       proxy_http_version 1.1;
+       proxy_pass http://127.0.0.1:9663;
+     }
+   
+     error_page 500 501 502 503 /oops/servererror.html;
+     error_page 504 /oops/timeout.html;
+     error_page 429 /oops/toomanyrequests.html;
+     location /oops/ {
+       root C:/lidraughts/public;
+     }
+     location = /robots.txt {
+        root C:/lidraughts/public;
+     }
+   }
+ 
+   server {
+     server_name socket.l.org;
+     listen 80;
+   
+     charset utf-8;
+   
+     location / {
+       proxy_http_version 1.1;
+       proxy_set_header Upgrade $http_upgrade;
+       proxy_set_header Connection "upgrade";
+       proxy_set_header X-Forwarded-For $remote_addr;
+       proxy_set_header X-Forwarded-Proto $scheme;
+       proxy_pass http://127.0.0.1:9663;
+     }
+   }
+}
+```
+13. Restart (or start) `nginx.exe`:
+```
+cd C:\nginx-1.15.2
+start nginx
+```
+14. Start MongoDB:
+```
+mongod
+```
+15. Open a new command prompt instance as running `mongod` will consume the previous window. Leave the previous window running.
+```
+cmd.exe
+```
+16. Then do each of the following in the new command prompt:
+```
+cd C:\lidraughts
+.\bin\dev.bat
+run 9663
+```
+17. Finally, navigate to `l.org` in your browser. You should see the lidraughts app, be able to play games, register, and sign in. Puzzles may not work at the time of writing of this guide.
 
 If the above steps don't succeed, check that your hosts file doesn't have unnecessary lidraughts/lichess related entries in it. Also check that your firewall allows nginx.exe. Finally, check all paths and configuration files you set up in the steps above for typos and that you followed the steps as closely as possible. Remember that nginx.exe processes must be terminated from the task manager on Windows as there is no `stop nginx` command. When you make changes to your nginx configuration file `nginx.conf`, close the nginx.exe processes and then restart nginx for the changes to take effect.
