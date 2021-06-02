@@ -2,6 +2,8 @@
 
 These are the dependencies and steps to getting a local lidraughts development environment set up on Windows.
 
+!!! Steps are outdated, and need to be updated !!!
+
 ##  Dependencies
  - Git
  - [sbt](http://www.scala-sbt.org/0.13/docs/Installing-sbt-on-Windows.html) If 13.6 then open `bin/sbt.bat` and change `set INIT_SBT_VERSION=_TO_BE_REPLACED` to `set INIT_SBT_VERSION=0.13.16` (around line 50)
